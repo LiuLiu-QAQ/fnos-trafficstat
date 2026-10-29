@@ -1,0 +1,49 @@
+#!/bin/bash
+# 安装前检查。只把结论写进日志，任何检查结果都不阻止安装。
+# 后端是预编译 Rust 二进制，这里确认架构对应的文件存在、可执行。
+#
+# 注意：install_init 跑在 @appdata/<app> 还没创建的时候，所以这里不能假设
+# 日志文件一定写得进去，失败就算了，不能影响安装。
+
+LOG_DIR="${TRIM_PKGVAR}"
+LOG_FILE="${LOG_DIR}/info.log"
+
+write_log() {
+    if mkdir -p "${LOG_DIR}" 2>/dev/null; then
+        cat >> "${LOG_FILE}" 2>/dev/null
+    else
+        cat > /dev/null
+    fi
+}
+
+{
+    echo "install_init $(date '+%F %T')"
+    machine="$(uname -m)"
+    echo "cpu arch: ${machine}"
+    case "${machine}" in
+        aarch64|arm64) hint="aarch64" ;;
+        x86_64|amd64)  hint="x86_64" ;;
+        *) hint="" ;;
+    esac
+    if [ -n "${hint}" ]; then
+        target="${TRIM_APPDEST}/bin/${hint}/trafficstat"
+        if [ -x "${target}" ]; then
+            echo "binary ok: ${target}"
+        else
+            echo "警告：缺少当前架构的可执行文件 ${target}"
+        fi
+    else
+        echo "警告：不支持的 CPU 架构 ${machine}"
+    fi
+
+    echo "--- 物理网口 ---"
+    for i in $(ls /sys/class/net 2>/dev/null); do
+        if [ -e "/sys/class/net/$i/device" ]; then
+            echo "  物理口: $i"
+        fi
+    done
+
+    echo "wan iface: $(ip route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="dev") {print $(i+1); exit}}')"
+} | write_log
+
+exit 0

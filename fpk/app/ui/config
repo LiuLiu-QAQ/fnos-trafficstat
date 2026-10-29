@@ -1,0 +1,17 @@
+{
+    ".url": {
+        "trafficstat.main": {
+            "title": "流量统计",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "http",
+            "port": "8788",
+            "gatewayPrefix": "/app/trafficstat",
+            "url": "/app/trafficstat/",
+            "allUsers": false,
+            "control": {
+                "accessPerm": "readonly"
+            }
+        }
+    }
+}

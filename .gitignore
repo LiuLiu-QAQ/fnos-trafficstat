@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# trafficstat .gitignore
+# 原则：只提交源码与手写配置；所有能重新生成的东西都不入库。
+# ---------------------------------------------------------------------------
+
+# --- Rust 构建输出 ---
+backend/target/
+
+# --- 前端依赖与构建输出 ---
+frontend/node_modules/
+frontend/dist/
+
+# --- 前端构建产物（由 frontend/vite.config.js 输出到 fpk/app/www）---
+fpk/app/www/
+
+# --- 后端交叉编译产物（由 tools/build-backend.ps1 输出到 fpk/app/bin）---
+fpk/app/bin/
+
+# --- fnOS 安装包（由 tools/bin/fnpack.exe build 生成）---
+fpk/*.fpk
+
+# --- 打包工具：飞牛官方 fnpack，请按 README 的说明自行下载 ---
+tools/bin/
+
+# --- 本地运行数据目录（cargo run --release 的默认 --data）---
+_data/
+backend/_data/
+backend/_data*/
+*.db
+*.db-wal
+*.db-shm
+
+# --- 迁移用的真实数据快照（自己准备，不入库）---
+tools/migrate/old-data/
+tools/migrate/new-data/
+
+# --- 运行日志与临时文件 ---
+*.log
+*.tmp
+*.pid
+
+# --- 编辑器与操作系统 ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- 本地环境变量与备份文件 ---
+.env
+.env.local
+*.bak

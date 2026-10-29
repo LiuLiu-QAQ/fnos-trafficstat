@@ -1,0 +1,5 @@
+#!/bin/bash
+# upgrade_init：当前版本没有额外处理，保持幂等。
+mkdir -p "${TRIM_PKGVAR}" 2>/dev/null
+echo "upgrade_init $(date '+%F %T')" >> "${TRIM_PKGVAR}/info.log" 2>&1
+exit 0

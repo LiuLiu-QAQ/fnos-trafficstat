@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题（请勿开公开 Issue）
+    url: https://github.com/LiuLiu-QAQ/fnos-trafficstat/security/advisories/new
+    about: 未授权访问、绕过管理员校验、目录穿越等问题请私下反馈
+  - name: 公开接口文档
+    url: https://github.com/LiuLiu-QAQ/fnos-trafficstat/blob/main/docs/public-api.md
+    about: 查询接口的字段、参数、错误码与公网发布边界
+  - name: 飞牛 fnOS 官方文档
+    url: https://developer.fnnas.com/
+    about: fpk 打包、manifest 字段、应用中心安装等平台问题

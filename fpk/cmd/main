@@ -1,0 +1,138 @@
+#!/bin/bash
+# 流量统计应用的生命周期控制脚本，由飞牛 fnOS 调用（start / stop / status）。
+# 后端是预编译的 Rust 静态二进制，按 CPU 架构选择：aarch64 / x86_64。
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+PORT="${TRIM_SERVICE_PORT:-8788}"
+BIN_DIR="${TRIM_APPDEST}/bin"
+BIN=""
+CMD=""
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
+}
+
+# 按 uname -m 选二进制；架构不匹配时明确报错，不静默降级。
+find_binary() {
+    local machine
+    machine="$(uname -m)"
+    case "${machine}" in
+        aarch64|arm64) BIN="${BIN_DIR}/aarch64/trafficstat" ;;
+        x86_64|amd64)  BIN="${BIN_DIR}/x86_64/trafficstat" ;;
+        *)
+            log_msg "不支持的 CPU 架构：${machine}"
+            return 1
+            ;;
+    esac
+    if [ ! -x "${BIN}" ]; then
+        log_msg "找不到可执行文件：${BIN}"
+        return 1
+    fi
+    return 0
+}
+
+build_cmd() {
+    if ! find_binary; then
+        return 1
+    fi
+    CMD="exec \"${BIN}\" --port \"${PORT}\" --data \"${TRIM_PKGVAR}\""
+    return 0
+}
+
+check_process() {
+    local pid=$1
+    if kill -0 "${pid}" 2>/dev/null; then
+        return 0
+    fi
+    return 1
+}
+
+status() {
+    if [ -f "${PID_FILE}" ]; then
+        local pid
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        if [ -n "${pid}" ] && check_process "${pid}"; then
+            return 0
+        fi
+        rm -f "${PID_FILE}"
+    fi
+    return 1
+}
+
+start_process() {
+    if status; then
+        return 0
+    fi
+
+    if ! build_cmd; then
+        {
+            echo "流量统计启动失败。"
+            echo "没有找到匹配当前架构的可执行文件，请重新安装本应用。"
+        } > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        return 1
+    fi
+
+    log_msg "启动：${CMD}"
+    bash -c "${CMD}" >> "${LOG_FILE}" 2>&1 &
+    printf "%s" "$!" > "${PID_FILE}"
+    sleep 2
+
+    if status; then
+        return 0
+    fi
+    log_msg "启动后进程未存活，请查看 ${LOG_FILE}"
+    return 1
+}
+
+stop_process() {
+    log_msg "正在停止 ..."
+
+    if [ -r "${PID_FILE}" ]; then
+        local pid
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+
+        if [ -z "${pid}" ] || ! check_process "${pid}"; then
+            rm -f "${PID_FILE}"
+            return 0
+        fi
+
+        kill -TERM "${pid}" >> "${LOG_FILE}" 2>&1
+
+        local count=0
+        while check_process "${pid}" && [ ${count} -lt 10 ]; do
+            sleep 1
+            count=$((count + 1))
+        done
+
+        if check_process "${pid}"; then
+            kill -KILL "${pid}" >> "${LOG_FILE}" 2>&1
+            sleep 1
+        fi
+        rm -f "${PID_FILE}"
+    fi
+
+    return 0
+}
+
+case "$1" in
+start)
+    if start_process; then
+        exit 0
+    fi
+    exit 1
+    ;;
+stop)
+    stop_process
+    exit 0
+    ;;
+status)
+    if status; then
+        exit 0
+    fi
+    exit 3
+    ;;
+*)
+    exit 1
+    ;;
+esac

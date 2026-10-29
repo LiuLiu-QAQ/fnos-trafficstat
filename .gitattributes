@@ -1,0 +1,34 @@
+# 换行符与二进制文件规则
+#
+# 背景：开发机是 Windows，目标机是 Linux。git 默认的 core.autocrlf 会把文本文件在
+# 检出时转成 CRLF —— 如果 fpk/cmd/ 下的生命周期脚本被转成 CRLF，打包后在 NAS 上
+# 执行会直接报 "/bin/bash^M: bad interpreter"。所以这里显式锁定换行符。
+
+# 默认：文本文件统一按 LF 入库，不做检出转换
+* text=auto eol=lf
+
+# fnOS 生命周期脚本与 Python 脚本必须是 LF，否则目标机执行失败
+*.sh   text eol=lf
+*.py   text eol=lf
+fpk/cmd/* text eol=lf
+
+# Windows 脚本与配置文件保持 CRLF，方便本地用记事本/VS Code 直接改
+*.ps1  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# 二进制文件，禁止任何换行符或差异转换
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.fpk  binary
+*.db   binary
+*.tar.gz binary
+*.exe  binary
+
+# 语言统计：把生成的/vendor 内容排除在 GitHub 语言识别之外
+frontend/package-lock.json linguist-generated=true
+backend/Cargo.lock         linguist-generated=true

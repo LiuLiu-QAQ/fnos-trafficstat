@@ -1,0 +1,49 @@
+[package]
+name = "trafficstat"
+version = "1.0.4"
+edition = "2021"
+description = "飞牛 fnOS 流量统计应用后端（按周 SQLite、备份、硬件监控）"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/LiuLiu-QAQ/fnos-trafficstat"
+readme = "../README.md"
+keywords = ["fnos", "traffic", "nas", "sqlite", "monitor"]
+categories = ["command-line-utilities"]
+# 最低支持的 Rust 版本（未逐版本回测，保守值）；开发/CI 固定版本见根目录 rust-toolchain.toml
+rust-version = "1.80"
+
+[[bin]]
+name = "trafficstat"
+path = "src/main.rs"
+
+[dependencies]
+# 异步运行时与 Web 框架
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "net", "io-util"] }
+axum = { version = "0.7", features = ["json"] }
+tower-http = { version = "0.5", features = ["fs", "set-header"] }
+# 路由前中间件（网关前缀剥除）与测试里的 oneshot
+tower = { version = "0.5", features = ["util"] }
+
+# 序列化
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# SQLite：bundled 表示把 SQLite 静态编进二进制，目标机不需要 libsqlite3
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# 时间与 ISO 周
+chrono = { version = "0.4", features = ["clock"] }
+
+# 备份压缩
+flate2 = "1"
+tar = "0.4"
+
+# 日志
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
