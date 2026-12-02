@@ -1,9 +1,9 @@
 [package]
 name = "trafficstat"
-version = "1.0.4"
+version = "1.0.0"
 edition = "2021"
 description = "飞牛 fnOS 流量统计应用后端（按周 SQLite、备份、硬件监控）"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 repository = "https://github.com/LiuLiu-QAQ/fnos-trafficstat"
 readme = "../README.md"
 keywords = ["fnos", "traffic", "nas", "sqlite", "monitor"]

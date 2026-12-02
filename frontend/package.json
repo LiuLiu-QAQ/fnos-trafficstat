@@ -1,10 +1,10 @@
 {
   "name": "trafficstat-frontend",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.0",
   "type": "module",
   "description": "流量统计应用前端（Vue 3 + Vite + ECharts + Pinia）",
-  "license": "MIT OR Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/LiuLiu-QAQ/fnos-trafficstat.git",

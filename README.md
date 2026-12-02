@@ -3,10 +3,6 @@
 一个飞牛 fnOS（fnOS）应用：装在 NAS 上之后，从飞牛桌面点图标就能打开，看这台机器的
 网口流量 —— 日报、周报、月报、季报、年报，外加「本次运行」和「今日汇总」。
 
-![流量统计报表页](docs/images/report.png)
-
-> 截图待补：把 `docs/images/report.png` 换成你自己的界面截图。
-
 **技术栈**
 
 - **后端**：Rust，静态编译成 aarch64 / x86_64 两个 musl 二进制，包内无运行时依赖
@@ -42,11 +38,7 @@
 
 | 版本 | 内容 |
 | --- | --- |
-| 1.0.0 | 后端改为 Rust 静态二进制，前端改为 Vue 3；按周 SQLite、备份、硬件监控 |
-| 1.0.1 | Rust 版首个部署版本（2026-10-26 安装至 NAS，旧 Python 版 JSON 数据自动迁移） |
-| 1.0.2 | 工具栏新增页面刷新频率选择，偏好本地记忆；「流量占比」改为时段内百分比 |
-| 1.0.3 | 新增「系统设置」页面；报表分页；占比百分比文字移入色块内部 |
-| 1.0.4 | 桌面入口改走飞牛统一网关（`gatewayPrefix`），修复桌面窗口内设置／备份／监控接口 403 |
+| 1.0.0 | 首个开源版本：Rust + Vue 3、按周 SQLite、流量报表、公开 API、备份恢复、硬件监控 |
 
 发布记录与安装包见 [Releases](../../releases)；逐步变更见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -149,7 +141,7 @@ py -3 tools\admin-proxy.py    # 监听 18789，转发到 127.0.0.1:18788 并注�
 命令行等价写法：
 
 ```bash
-sudo appcenter-cli install-fpk /path/to/trafficstat-1.0.4.fpk
+sudo appcenter-cli install-fpk /path/to/trafficstat-1.0.0.fpk
 ```
 
 也可以不打包，直接把两个架构的二进制和前端产物放到 NAS 上运行：
@@ -368,13 +360,10 @@ cargo fmt           # 统一格式（提交前建议跑一次）
 
 ## 许可证
 
-本项目采用 **MIT 或 Apache-2.0** 双许可，你可以任选其一：
-
-- [LICENSE-MIT](LICENSE-MIT)（https://opensource.org/licenses/MIT）
-- [LICENSE-APACHE](LICENSE-APACHE)（http://www.apache.org/licenses/LICENSE-2.0）
+本项目采用 **MIT** 许可证，详见 [LICENSE](LICENSE)。
 
 `backend/Cargo.toml` 与 `frontend/package.json` 中的声明与此一致。
-除非另有说明，你提交的贡献按上述双许可授权。
+除非另有说明，你提交的贡献按 MIT 许可证授权。
 
 「飞牛」「fnOS」是其各自权利人的商标，本项目与飞牛官方无隶属关系，
 只是一个第三方应用。

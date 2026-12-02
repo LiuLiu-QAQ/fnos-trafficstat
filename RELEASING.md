@@ -18,7 +18,7 @@ git status          # 应该没有构建产物、没有 target/、没有 node_mo
 
 - 新功能／接口的文档已同步（README、`docs/public-api.md`、
   `docs/storage-monitoring-feasibility.md`）；
-- `CHANGELOG.md` 的「未发布」已改成本次版本号；
+- `CHANGELOG.md` 已包含本次版本小节；
 - `fpk/manifest` 的 `maintainer` / `distributor` / `os_min_version` 是真实值
   （`os_min_version` 填你真机测过的系统版本）。
 
@@ -26,13 +26,13 @@ git status          # 应该没有构建产物、没有 target/、没有 node_mo
 
 ```powershell
 # 指定版本号，构建前端 + 交叉编译两个架构 + 用 fnpack 打包
-powershell -NoProfile -File tools/build-all.ps1 -Version 1.0.5 -Pack
+powershell -NoProfile -File tools/build-all.ps1 -Version 1.0.1 -Pack
 ```
 
 产物是 `fpk/trafficstat.fpk`。建议把它重命名成带版本号的名字再传：
 
 ```powershell
-Copy-Item fpk\trafficstat.fpk fpk\trafficstat-1.0.5.fpk
+Copy-Item fpk\trafficstat.fpk fpk\trafficstat-1.0.1.fpk
 ```
 
 `tools/bin/fnpack.exe` 不在仓库里，首次发布前需要自己放到该路径（见 README）。
@@ -41,17 +41,17 @@ Copy-Item fpk\trafficstat.fpk fpk\trafficstat-1.0.5.fpk
 
 ```powershell
 git add -A
-git commit -m "release: v1.0.5"
-git tag -a v1.0.5 -m "v1.0.5"
+git commit -m "release: v1.0.1"
+git tag -a v1.0.1 -m "v1.0.1"
 git push origin main
-git push origin v1.0.5
+git push origin v1.0.1
 ```
 
 ## 4. 在 GitHub 上开 Release
 
-- 选刚推的 tag `v1.0.5`，标题写 `v1.0.5`；
+- 选刚推的 tag `v1.0.1`，标题写 `v1.0.1`；
 - 说明从 `CHANGELOG.md` 对应小节复制；
-- 附件上传 `trafficstat-1.0.5.fpk`，**务必核对它的版本号与 tag 一致**
+- 附件上传 `trafficstat-1.0.1.fpk`，**务必核对它的版本号与 tag 一致**
   （飞牛认版本号，号一样时不会升级）；
 - 若这是不兼容或有注意事项的版本，另外在说明里写清升级方式
   （应用中心「手动安装」覆盖，必要时先卸载）。
@@ -64,11 +64,11 @@ git push origin v1.0.5
 
 ## 版本号规则
 
-`tool/build-all.ps1` 默认把修订位 +1；需要进位时用 `-Version`：
+`tools/build-all.ps1` 默认把修订位 +1；需要进位时用 `-Version`：
 
-- 功能新增 → 次位进一（1.0.4 → 1.1.0）；
-- 修 bug / 小改动 → 修订位进一（1.0.4 → 1.0.5）；
-- 破坏性变更（数据目录、接口字段、manifest 行为）→ 主位进一，并在 Release 说明里
+- 功能新增 → 次位进一（1.0.0 → 1.1.0）；
+- 修 bug / 小改动 → 修订位进一（1.0.0 → 1.0.1）；
+- 破坏性变更（数据目录、接口字段、manifest 行为）→ 主位进一（1.0.0 → 2.0.0），并在 Release 说明里
   写清迁移方式。
 
 版本号只由脚本统一写入 `fpk/manifest`、`backend/Cargo.toml`、`frontend/package.json`，
