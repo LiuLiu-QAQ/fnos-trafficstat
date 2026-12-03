@@ -8,8 +8,6 @@ repository = "https://github.com/LiuLiu-QAQ/fnos-trafficstat"
 readme = "../README.md"
 keywords = ["fnos", "traffic", "nas", "sqlite", "monitor"]
 categories = ["command-line-utilities"]
-# 最低支持的 Rust 版本（未逐版本回测，保守值）；开发/CI 固定版本见根目录 rust-toolchain.toml
-rust-version = "1.80"
 
 [[bin]]
 name = "trafficstat"

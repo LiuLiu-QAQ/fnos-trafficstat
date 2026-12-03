@@ -1,75 +1,79 @@
-# 发布流程（维护者用）
+# 发布流程
 
-这里记录怎么把一个版本发出去。**打包必须在本地做**：`fnpack` 是飞牛官方的 Windows 工具，
-CI 上跑不了，`.fpk` 也不会进仓库，它只作为 Release 附件存在。
+发布由维护者在本地完成。`fnpack` 是 Windows 工具，`.fpk` 只作为 GitHub Release 附件发布，不进入仓库。
 
-## 1. 确认代码与文档
+## 1. 检查源码
 
 ```powershell
 cd backend
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+
 cd ..\frontend
+npm ci
 npm run build
-cd ..
-git status          # 应该没有构建产物、没有 target/、没有 node_modules/
 ```
 
-- 新功能／接口的文档已同步（README、`docs/public-api.md`、
-  `docs/storage-monitoring-feasibility.md`）；
-- `CHANGELOG.md` 已包含本次版本小节；
-- `fpk/manifest` 的 `maintainer` / `distributor` / `os_min_version` 是真实值
-  （`os_min_version` 填你真机测过的系统版本）。
+确认：
 
-## 2. 构建并打包
+- `CHANGELOG.md` 已增加对应版本；
+- 功能与接口文档已同步；
+- `fpk/manifest` 中的 `maintainer`、`distributor` 和 `os_min_version` 正确；
+- 工作区没有构建产物、依赖目录和本地数据。
+
+## 2. 构建安装包
 
 ```powershell
-# 指定版本号，构建前端 + 交叉编译两个架构 + 用 fnpack 打包
-powershell -NoProfile -File tools/build-all.ps1 -Version 1.0.1 -Pack
+cd traffic
+powershell -NoProfile -File tools\build-all.ps1 -Version 1.0.0 -Pack
+Copy-Item fpk\trafficstat.fpk fpk\trafficstat-1.0.0.fpk
 ```
 
-产物是 `fpk/trafficstat.fpk`。建议把它重命名成带版本号的名字再传：
+核对以下版本号一致：
+
+- `fpk/manifest`
+- `backend/Cargo.toml`
+- `frontend/package.json`
+- 安装包文件名
+- Git 标签
+
+建议同时记录安装包的 SHA-256：
 
 ```powershell
-Copy-Item fpk\trafficstat.fpk fpk\trafficstat-1.0.1.fpk
+Get-FileHash fpk\trafficstat-1.0.0.fpk -Algorithm SHA256
 ```
 
-`tools/bin/fnpack.exe` 不在仓库里，首次发布前需要自己放到该路径（见 README）。
-
-## 3. 打标签、推上去
+## 3. 提交并推送
 
 ```powershell
 git add -A
-git commit -m "release: v1.0.1"
-git tag -a v1.0.1 -m "v1.0.1"
+git commit -m "release: v1.0.0"
+git tag -a v1.0.0 -m "v1.0.0"
 git push origin main
-git push origin v1.0.1
+git push origin v1.0.0
 ```
 
-## 4. 在 GitHub 上开 Release
+## 4. 创建 GitHub Release
 
-- 选刚推的 tag `v1.0.1`，标题写 `v1.0.1`；
-- 说明从 `CHANGELOG.md` 对应小节复制；
-- 附件上传 `trafficstat-1.0.1.fpk`，**务必核对它的版本号与 tag 一致**
-  （飞牛认版本号，号一样时不会升级）；
-- 若这是不兼容或有注意事项的版本，另外在说明里写清升级方式
-  （应用中心「手动安装」覆盖，必要时先卸载）。
+- 选择对应标签，例如 `v1.0.0`；
+- 标题使用版本号；
+- 说明从 `CHANGELOG.md` 对应小节整理；
+- 上传 `trafficstat-1.0.0.fpk`；
+- 确认附件中的 `fpk/manifest` 版本与标签一致；
+- 如有升级注意事项，在说明中写明卸载、覆盖安装或数据迁移要求。
 
-## 5. 发布后
+## 5. 发布后检查
 
-- 应用内的「系统设置 → 更新」会读取本仓库的最新 Release，所以说明写清楚对用户更友好；
-- 仓库的 About / Topics 建议填：`fnos`、`nas`、`traffic`、`rust`、`vue`、`sqlite`；
-- 确认 Release 附件能下载、安装包在真机能装（真机验证过再勾掉这一步）。
+- 下载 Release 附件并核对 SHA-256；
+- 用 `appcenter-cli` 或飞牛应用中心完成一次安装测试；
+- 确认设置页的版本检查能读取最新 Release；
+- 在仓库设置中维护 About 和 Topics：`fnos`、`nas`、`traffic`、`rust`、`vue`、`sqlite`。
 
 ## 版本号规则
 
-`tools/build-all.ps1` 默认把修订位 +1；需要进位时用 `-Version`：
+- 新功能：增加次版本，例如 `1.0.0` → `1.1.0`；
+- Bug 修复：增加修订号，例如 `1.0.0` → `1.0.1`；
+- 不兼容变更：增加主版本，例如 `1.0.0` → `2.0.0`。
 
-- 功能新增 → 次位进一（1.0.0 → 1.1.0）；
-- 修 bug / 小改动 → 修订位进一（1.0.0 → 1.0.1）；
-- 破坏性变更（数据目录、接口字段、manifest 行为）→ 主位进一（1.0.0 → 2.0.0），并在 Release 说明里
-  写清迁移方式。
-
-版本号只由脚本统一写入 `fpk/manifest`、`backend/Cargo.toml`、`frontend/package.json`，
-不要手改其中一处。
+版本号由构建脚本统一写入，不要手动只改一处。

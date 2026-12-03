@@ -12,7 +12,7 @@ body:
     attributes:
       label: 应用版本
       description: 系统设置 → 关于 里的版本号，或 fpk/manifest 的 version
-      placeholder: 1.0.4
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown
@@ -31,7 +31,7 @@ body:
     attributes:
       label: 设备与系统
       description: NAS 型号、CPU 架构（uname -m）、fnOS 版本
-      placeholder: OECT / aarch64 / fnOS 1.2.x
+      placeholder: NAS 型号 / aarch64 / fnOS 1.2.x
     validations:
       required: true
   - type: textarea

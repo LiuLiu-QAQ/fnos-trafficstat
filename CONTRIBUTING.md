@@ -1,64 +1,72 @@
 # 贡献指南
 
-感谢愿意帮忙。这个项目是飞牛 fnOS 上的第三方应用，改动面比较小，规则也简单。
+提交前请先创建 Issue 说明问题或改动范围，避免重复工作。
 
 ## 开发环境
 
-- Rust 工具链与 Node.js。Rust 版本由根目录 `rust-toolchain.toml` 固定
-  （rustup 会自动安装并使用它），**CI 用的是同一个版本** ——
-  请不要改成本机的 stable 后提交格式化结果，否则两边 `cargo fmt` 结论不一致；
-  需要升级时改 `rust-toolchain.toml` 的 `channel`，并把格式化 diff 一起提交；
-- 快速验证界面用演示模式，不需要 NAS：
-
-  ```powershell
-  cd backend
-  cargo run --release -- --collector demo --port 8788 --www ..\fpk\app\www
-  ```
-
-  前端另开一个终端 `cd frontend; npm install; npm run dev`（热更新，接口代理到 8788）。
-
-- 调试管理员接口（系统设置、备份、硬件监控历史）需要注入网关身份头，
-  用 `py -3 tools\admin-proxy.py`，后端以 `--port 18788` 启动，
-  浏览器访问 `http://127.0.0.1:18789/`。
-
-## 提交前自检
+- 使用 `rust-toolchain.toml` 固定的 Rust 工具链；
+- Node.js 20 或更高版本；
+- 本地界面调试可使用演示模式，不要求连接 NAS。
 
 ```powershell
 cd backend
-cargo fmt
-cargo clippy --all-targets
-cargo test
+cargo run --release -- --collector demo --port 8788 --www ..\fpk\app\www
 ```
 
-- 保持 `cargo clippy` 零警告；不要为了消除警告而加 `#[allow(dead_code)]`。
-- 代码按职责分模块，模块顶部用 `//!` 说明职责与边界。
-- 提交信息写清楚「改了什么 / 为什么」，涉及版本号的改动请说明三处文件是否同步。
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-## 文档同步（重要）
+## 提交前检查
 
-**每新增或修改一个功能／接口，必须同步更新对应文档，不能只改代码。**
+```powershell
+cd backend
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 
-| 改动类型 | 需要同步的文档 |
+cd ..\frontend
+npm ci
+npm run build
+```
+
+要求：
+
+- `cargo clippy` 无警告；
+- 不在代码中通过 `#[allow(dead_code)]` 掩盖无用代码；
+- 前端构建成功；
+- 涉及界面的改动在演示模式下检查主要流程；
+- 提交信息说明改动内容和原因。
+
+## 文档同步
+
+新增或修改功能时，需要同步更新对应文档：
+
+| 改动内容 | 文档 |
 | --- | --- |
-| 目录结构、构建方式、功能与状态 | [README.md](README.md) |
-| 公开查询接口的字段、示例、错误码 | [docs/public-api.md](docs/public-api.md) |
-| 存储、备份、硬件监控的设计与边界 | [docs/storage-monitoring-feasibility.md](docs/storage-monitoring-feasibility.md) |
-| 用户可见的变化 | [CHANGELOG.md](CHANGELOG.md) |
+| 功能、构建方式、目录结构、运行要求 | `README.md` |
+| 公开查询接口的字段、参数、示例和错误码 | `docs/public-api.md` |
+| 存储、备份、恢复和硬件监控设计 | `docs/storage-monitoring-feasibility.md` |
+| 用户可见变化 | `CHANGELOG.md` |
 
-状态用语要区分清楚：「代码已写入」「前端已构建」「双架构二进制已生成」
-「安装包已生成」「运行已验收」「NAS 已部署」不是一回事，不要混着写。
+状态描述应区分源码修改、构建成功、安装包生成、真机验收和 NAS 部署。
 
-## 构建产物不要提交
+## 构建产物
 
-`backend/target/`、`frontend/node_modules/`、`fpk/app/www/`、`fpk/app/bin/`、
-`fpk/*.fpk`、`tools/bin/` 都已列入 `.gitignore`。前端产物请用
-`tools/build-frontend.ps1` 生成，不要手工改 `fpk/app/www` 里的文件，也不要用它们
-反向覆盖 `frontend/src`。
+以下内容不要提交：
 
-版本号由 `tools/build-all.ps1` 统一维护，会同时写入 `fpk/manifest`、
-`backend/Cargo.toml`、`frontend/package.json`，请勿只改其中一处。
+- `backend/target/`
+- `frontend/node_modules/`
+- `fpk/app/bin/`
+- `fpk/app/www/`
+- `fpk/*.fpk`
+- `tools/bin/`
+- 本地数据目录、数据库、日志和迁移数据
+
+版本号由 `tools/build-all.ps1` 统一更新，不要只改三处版本文件中的一处。
 
 ## 许可证
 
-本项目采用 MIT 许可证。除非你另有明确说明，你提交的贡献按 MIT 许可证授权，
-不附加额外条款。
+项目采用 MIT 许可证。除非贡献者另有明确说明，提交内容按 MIT 许可证授权。

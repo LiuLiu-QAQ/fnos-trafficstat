@@ -1,56 +1,49 @@
 # 旧版 JSON 数据迁移与核对
 
-这里放的是**本地演练**用的脚本，用来核对「旧版 Python 版的 JSON 数据」导入到
-「新版按周 SQLite」之后是否逐字节一致。迁移逻辑本身在
-`backend/src/store/migrate.rs`（后端首次启动时自动执行），**不是**这里的脚本 ——
-这里只做核对，不写业务数据。
+该目录包含本地核对脚本，用于比较旧版 JSON 数据与迁移后的周库。迁移逻辑本身在 `backend/src/store/migrate.rs`，由后端首次启动时自动执行；这里的脚本只读取数据并输出核对结果。
 
-## 工作方式
-
-把两份快照放在本目录下（两者都已在 `.gitignore` 中，真实数据不会进仓库）：
+准备数据结构：
 
 ```text
 tools/migrate/
-├── old-data/         旧数据快照，直接拷贝使用，迁移过程不修改它
+├── old-data/
 │   ├── daily.json
 │   └── state.json
-└── new-data/         迁移产物，可整体作为新数据目录使用
-    ├── db/           trafficstat-<年>-W<周号>.db（含 -wal / -shm）
-    ├── daily.json    迁移后保留的源文件
+└── new-data/
+    ├── db/
+    │   └── trafficstat-<年>-W<周号>.db
+    ├── daily.json
     ├── state.json
     └── .json-migrated
 ```
 
 步骤：
 
-1. 准备 `old-data/`：从 NAS 的 `@appdata/trafficstat` 里取 `daily.json`、`state.json`；
-2. 用**真实后端**跑一次迁移，让 `new-data/` 成为后端的数据目录。
-   非 Linux 上采集器会自动空转，不会产生任何新流量数据：
+1. 将 NAS 数据目录中的 `daily.json`、`state.json` 放入 `old-data/`；
+2. 用真实后端执行一次迁移，把 `new-data/` 作为数据目录：
 
    ```powershell
    cd backend
    cargo run --release -- --data ..\tools\migrate\new-data --port 8799
    ```
 
-   启动后 Ctrl-C 停掉即可，迁移在启动阶段完成；
-
-3. 核对：
+   迁移在启动阶段完成，看到服务启动后可以停止进程；
+3. 运行核对：
 
    ```powershell
    py -3 tools\migrate\verify_migration.py tools\migrate\new-data
    ```
 
-   退出码 0 表示日数据、基线、周文件分布、迁移标记全部通过；非 0 会逐条打印差异。
+退出码为 0 表示日数据、基线、周文件分布、迁移标记和监控表检查通过。
 
-## 其他脚本
+## 脚本
 
 | 脚本 | 用途 |
 | --- | --- |
-| `verify_migration.py` | 逐天逐网口比对新库与旧 JSON，核对基线、周分布、迁移标记、监控表为空 |
-| `week_summary.py` | 按周汇总打印，人工快速扫一眼数据分布 |
-| `check_monitor.py` | 检查监控表内容与时间分布 |
+| `verify_migration.py` | 比较旧 JSON 与新周库，检查基线、周分布、迁移标记和监控表 |
+| `week_summary.py` | 按周打印天数、收发合计和 schema 版本 |
+| `check_monitor.py` | 检查监控样本表的分组和行数 |
 
-脚本只依赖 Python 标准库（`sqlite3` / `json`），Python 3.8+ 即可。
+脚本只使用 Python 标准库，Python 3.8 或更高版本可运行。
 
-> 注意：本目录**不包含任何真实数据**。仓库里没有 `old-data/`、`new-data/`，
-> 你需要自己准备；没有旧数据也没关系，直接跑演示模式（`--collector demo`）就能看全流程。
+`old-data/` 与 `new-data/` 已在 `.gitignore` 中排除。仓库不包含真实迁移数据，需要自行准备。
